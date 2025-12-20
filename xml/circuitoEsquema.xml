@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<circuito
+xmlns="http://www.uniovi.es"
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://www.uniovi.es circuito.xsd">
+    <nombre>TT Circuit Assen</nombre>
+    <dimensiones>
+        <longitud unidad="metros">4555</longitud>
+        <anchura unidad="metros">15</anchura>
+    </dimensiones>
+    <fecha_carrera>2025-06-29</fecha_carrera>
+    <hora_inicio>14:00:00</hora_inicio>
+    <numero_vueltas>21</numero_vueltas>
+    <localidad>Assen</localidad>
+    <pais>Países Bajos</pais>
+    <patrocinador>Motul</patrocinador>
+
+    <referencias>
+        <referencia>https://es.wikipedia.org/wiki/Circuito_de_Assen</referencia>
+        <referencia>https://www.ctickets.es/recintos/ficha/158-tt-circuit-assen-assen-nederland</referencia>
+        <referencia>https://es.europatrackdays.com/racetrack-informations/131/tt-circuit-assen</referencia>
+    </referencias>
+
+    <galeria_fotos>
+        <foto nombre="Panorama.jpg">multimedia/grada_circuito.jpg</foto>
+        <foto nombre="RectaMeta.jpg">multimedia/meta_circuito.jpg</foto>
+        <foto nombre="CurvaFinal.jpg">multimedia/panorama.jpg</foto>
+        <foto nombre="CurvaFinal.jpg">multimedia/entrada_circuito.jpg</foto>
+    </galeria_fotos>
+
+    <galeria_videos>
+        <video nombre="IntroCircuito.mp4">multimedia/vuelta_circuito.mp4</video>
+        <video nombre="OnBoardLap.mp4">multimedia/entrevista_circuito.mp4</video>
+    </galeria_videos>
+
+    <punto_origen>
+        <longitud_coord unidad="grados_decimales">6.524108</longitud_coord>
+        <latitud unidad="grados_decimales">52.962310</latitud>
+        <altitud unidad="grados_decimales">12</altitud>
+    </punto_origen>
+
+    <tramos>
+        <tramo distancia="0.0">
+            <longitud_coord unidad="grados_decimales">6.524108</longitud_coord>
+            <latitud unidad="grados_decimales">52.962310</latitud>
+            <altitud unidad="metros">12</altitud>
+            <sector>1</sector>
+        </tramo>
+        <tramo distancia="421.53">
+            <longitud_coord unidad="grados_decimales">6.524108</longitud_coord>
+            <latitud unidad="grados_decimales">52.962310</latitud>
+            <altitud unidad="metros">12</altitud>
+            <sector>1</sector>
+        </tramo>
+        <tramo distancia="157.2">
+            <longitud_coord unidad="grados_decimales">6.529030</longitud_coord>
+            <latitud unidad="grados_decimales">52.964657</latitud>
+            <altitud unidad="metros">12</altitud>
+            <sector>1</sector>
+        </tramo>
+        <tramo distancia="167.19">
+            <longitud_coord unidad="grados_decimales">6.530912</longitud_coord>
+            <latitud unidad="grados_decimales">52.963819</latitud>
+            <altitud unidad="metros">10.72</altitud>
+            <sector>1</sector>
+        </tramo>
+        <tramo distancia="42.74">
+            <longitud_coord unidad="grados_decimales">6.531232</longitud_coord>
+            <latitud unidad="grados_decimales">52.962329</latitud>
+            <altitud unidad="metros">10</altitud>
+            <sector>1</sector>
+        </tramo>
+        <tramo distancia="34.07">
+            <longitud_coord unidad="grados_decimales">6.530948</longitud_coord>
+            <latitud unidad="grados_decimales">52.961986</latitud>
+            <altitud unidad="metros">10.32</altitud>
+            <sector>1</sector>
+        </tramo>
+        <tramo distancia="66.67">
+            <longitud_coord unidad="grados_decimales">6.530460</longitud_coord>
+            <latitud unidad="grados_decimales">52.961904</latitud>
+            <altitud unidad="metros">10.85</altitud>
+            <sector>1</sector>
+        </tramo>
+        <tramo distancia="37.66">
+            <longitud_coord unidad="grados_decimales">6.529529</longitud_coord>
+            <latitud unidad="grados_decimales">52.962110</latitud>
+            <altitud unidad="metros">10.67</altitud>
+            <sector>1</sector>
+        </tramo>
+        <tramo distancia="107.89">
+            <longitud_coord unidad="grados_decimales">6.529293</longitud_coord>
+            <latitud unidad="grados_decimales">52.962417</latitud>
+            <altitud unidad="metros">10</altitud>
+            <sector>1</sector>
+        </tramo>
+        <tramo distancia="29.99">
+            <longitud_coord unidad="grados_decimales">6.529906</longitud_coord>
+            <latitud unidad="grados_decimales">52.963310</latitud>
+            <altitud unidad="metros">10.41</altitud>
+            <sector>1</sector>
+        </tramo>
+        <tramo distancia="27.62">
+            <longitud_coord unidad="grados_decimales">6.529690</longitud_coord>
+            <latitud unidad="grados_decimales">52.963544</latitud>
+            <altitud unidad="metros">10.75</altitud>
+            <sector>1</sector>
+        </tramo>
+            <tramo distancia="103.42">
+            <longitud_coord unidad="grados_decimales">6.529290</longitud_coord>
+            <latitud unidad="grados_decimales">52.963515</latitud>
+            <altitud unidad="metros">10.71</altitud>
+            <sector>1</sector>
+        </tramo>
+            <tramo distancia="88.88">
+            <longitud_coord unidad="grados_decimales">6.528517</longitud_coord>
+            <latitud unidad="grados_decimales">52.962711</latitud>
+            <altitud unidad="metros">10.07</altitud>
+            <sector>1</sector>
+        </tramo>
+            <tramo distancia="236.63">
+            <longitud_coord unidad="grados_decimales">6.528072</longitud_coord>
+            <latitud unidad="grados_decimales">52.961956</latitud>
+            <altitud unidad="metros">11.48</altitud>
+            <sector>1</sector>
+        </tramo>
+        <tramo distancia="266.99">
+            <longitud_coord unidad="grados_decimales">6.526213</longitud_coord>
+            <latitud unidad="grados_decimales">52.960152</latitud>
+            <altitud unidad="metros">10.58</altitud>
+            <sector>2</sector>
+        </tramo>
+        <tramo distancia="170.01">
+            <longitud_coord unidad="grados_decimales">6.523796</longitud_coord>
+            <latitud unidad="grados_decimales">52.958246</latitud>
+            <altitud unidad="metros">11</altitud>
+            <sector>2</sector>
+        </tramo>
+        <tramo distancia="46.32">
+            <longitud_coord unidad="grados_decimales">6.521635</longitud_coord>
+            <latitud unidad="grados_decimales">52.957455</latitud>
+            <altitud unidad="metros">11.72</altitud>
+            <sector>2</sector>
+        </tramo>
+        <tramo distancia="42.38">
+            <longitud_coord unidad="grados_decimales">6.521164</longitud_coord>
+            <latitud unidad="grados_decimales">52.957151</latitud>
+            <altitud unidad="metros">11.06</altitud>
+            <sector>2</sector>
+        </tramo>
+        <tramo distancia="177.02">
+            <longitud_coord unidad="grados_decimales">6.520990</longitud_coord>
+            <latitud unidad="grados_decimales">52.956785</latitud>
+            <altitud unidad="metros">10.99</altitud>
+            <sector>2</sector>
+        </tramo>
+        <tramo distancia="41.25">
+            <longitud_coord unidad="grados_decimales">6.520862</longitud_coord>
+            <latitud unidad="grados_decimales">52.955196</latitud>
+            <altitud unidad="metros">10.82</altitud>
+            <sector>2</sector>
+        </tramo>
+        <tramo distancia="47.88">
+            <longitud_coord unidad="grados_decimales">6.520571</longitud_coord>
+            <latitud unidad="grados_decimales">52.954869</latitud>
+            <altitud unidad="metros">10.91</altitud>
+            <sector>2</sector>
+        </tramo>
+        <tramo distancia="98.05">
+            <longitud_coord unidad="grados_decimales">6.519905</longitud_coord>
+            <latitud unidad="grados_decimales">52.954719</latitud>
+            <altitud unidad="metros">11.73</altitud>
+            <sector>2</sector>
+        </tramo>
+        <tramo distancia="104.31">
+            <longitud_coord unidad="grados_decimales">6.518453</longitud_coord>
+            <latitud unidad="grados_decimales">52.954787</latitud>
+            <altitud unidad="metros">12</altitud>
+            <sector>2</sector>
+        </tramo>
+        <tramo distancia="170.78">
+            <longitud_coord unidad="grados_decimales">6.516915</longitud_coord>
+            <latitud unidad="grados_decimales">52.954676</latitud>
+            <altitud unidad="metros">12.28</altitud>
+            <sector>2</sector>
+        </tramo>
+        <tramo distancia="29.42">
+            <longitud_coord unidad="grados_decimales">6.514370</longitud_coord>
+            <latitud unidad="grados_decimales">52.954683</latitud>
+            <altitud unidad="metros">11.23</altitud>
+            <sector>2</sector>
+        </tramo>
+        <tramo distancia="29.78">
+            <longitud_coord unidad="grados_decimales">6.513966</longitud_coord>
+            <latitud unidad="grados_decimales">52.954583</latitud>
+            <altitud unidad="metros">11.44</altitud>
+            <sector>2</sector>
+        </tramo>
+        <tramo distancia="148.72">
+            <longitud_coord unidad="grados_decimales">6.513722</longitud_coord>
+            <latitud unidad="grados_decimales">52.954361</latitud>
+            <altitud unidad="metros">11.45</altitud>
+            <sector>2</sector>
+        </tramo>
+        <tramo distancia="27.63">
+            <longitud_coord unidad="grados_decimales">6.513335</longitud_coord>
+            <latitud unidad="grados_decimales">52.953049</latitud>
+            <altitud unidad="metros">12.19</altitud>
+            <sector>2</sector>
+        </tramo>
+        <tramo distancia="39.1">
+            <longitud_coord unidad="grados_decimales">6.513064</longitud_coord>
+            <latitud unidad="grados_decimales">52.952861</latitud>
+            <altitud unidad="metros">12.74</altitud>
+            <sector>2</sector>
+        </tramo>
+        <tramo distancia="83.5">
+            <longitud_coord unidad="grados_decimales">6.512497</longitud_coord>
+            <latitud unidad="grados_decimales">52.952784</latitud>
+            <altitud unidad="metros">12.92</altitud>
+            <sector>2</sector>
+        </tramo>
+        <tramo distancia="64.98">
+            <longitud_coord unidad="grados_decimales">6.511449</longitud_coord>
+            <latitud unidad="grados_decimales">52.953187</latitud>
+            <altitud unidad="metros">12.35</altitud>
+            <sector>2</sector>
+        </tramo>
+        <tramo distancia="68.05">
+            <longitud_coord unidad="grados_decimales">6.511068</longitud_coord>
+            <latitud unidad="grados_decimales">52.953722</latitud>
+            <altitud unidad="metros">12.57</altitud>
+            <sector>2</sector>
+        </tramo>
+        <tramo distancia="217.25">
+            <longitud_coord unidad="grados_decimales">6.511350</longitud_coord>
+            <latitud unidad="grados_decimales">52.954308</latitud>
+            <altitud unidad="metros">12.46</altitud>
+            <sector>3</sector>
+        </tramo>
+        <tramo distancia="302.2">
+            <longitud_coord unidad="grados_decimales">6.513141</longitud_coord>
+            <latitud unidad="grados_decimales">52.955932</latitud>
+            <altitud unidad="metros">12</altitud>
+            <sector>3</sector>
+        </tramo>
+        <tramo distancia="106.84">
+            <longitud_coord unidad="grados_decimales">6.517216</longitud_coord>
+            <latitud unidad="grados_decimales">52.957076</latitud>
+            <altitud unidad="metros">11</altitud>
+            <sector>3</sector>
+        </tramo>
+        <tramo distancia="134.49">
+            <longitud_coord unidad="grados_decimales">6.518788</longitud_coord>
+            <latitud unidad="grados_decimales">52.957217</latitud>
+            <altitud unidad="metros">11.07</altitud>
+            <sector>3</sector>
+        </tramo>
+        <tramo distancia="77.08">
+            <longitud_coord unidad="grados_decimales">6.520535</longitud_coord>
+            <latitud unidad="grados_decimales">52.957806</latitud>
+            <altitud unidad="metros">11</altitud>
+            <sector>3</sector>
+        </tramo>
+        <tramo distancia="257.09">
+            <longitud_coord unidad="grados_decimales">6.521135</longitud_coord>
+            <latitud unidad="grados_decimales">52.958396</latitud>
+            <altitud unidad="metros">10.98</altitud>
+            <sector>3</sector>
+        </tramo>
+        <tramo distancia="23.5">
+        <longitud_coord unidad="grados_decimales">6.521355</longitud_coord>
+            <latitud unidad="grados_decimales">52.960702</latitud>
+            <altitud unidad="metros">11.48</altitud>
+            <sector>3</sector>
+        </tramo>
+        <tramo distancia="34.42">
+            <longitud_coord unidad="grados_decimales">6.521486</longitud_coord>
+            <latitud unidad="grados_decimales">52.960895</latitud>
+            <altitud unidad="metros">11.58</altitud>
+            <sector>3</sector>
+        </tramo>
+        <tramo distancia="23.39">
+            <longitud_coord unidad="grados_decimales">6.521988</longitud_coord>
+            <latitud unidad="grados_decimales">52.960940</latitud>
+            <altitud unidad="metros">12.29</altitud>
+            <sector>3</sector>
+        </tramo>
+        <tramo distancia="23.39">
+            <longitud_coord unidad="grados_decimales">6.521988</longitud_coord>
+            <latitud unidad="grados_decimales">52.960940</latitud>
+            <altitud unidad="metros">12.29</altitud>
+            <sector>3</sector>
+        </tramo>
+        <tramo distancia="61.48">
+            <longitud_coord unidad="grados_decimales">6.522232</longitud_coord>
+            <latitud unidad="grados_decimales">52.961089</latitud>
+            <altitud unidad="metros">12.57</altitud>
+            <sector>3</sector>
+        </tramo>
+        <tramo distancia="128.21">
+            <longitud_coord unidad="grados_decimales">6.522626</longitud_coord>
+            <latitud unidad="grados_decimales">52.961585</latitud>
+            <altitud unidad="metros">12.57</altitud>
+            <sector>3</sector>
+        </tramo>
+        <tramo distancia="421.53">
+            <longitud_coord unidad="grados_decimales">6.524108</longitud_coord>
+            <latitud unidad="grados_decimales">52.962310</latitud>
+            <altitud unidad="metros">12</altitud>
+            <sector>3</sector>
+        </tramo>
+    </tramos>
+
+    <ganador>
+        <nombre>Marc Márquez</nombre>
+        <tiempo>00:40:14.072</tiempo>
+    </ganador>
+
+    <clasificacion_mundial>
+        <piloto>
+            <nombre>M. Marquez</nombre>
+            <posicion>1</posicion>
+        </piloto>
+        <piloto>
+            <nombre>M. Bezzecchi</nombre>
+            <posicion>2</posicion>
+        </piloto>
+        <piloto>
+            <nombre>F. Bagania</nombre>
+            <posicion>3</posicion>
+        </piloto>
+    </clasificacion_mundial>
+</circuito>

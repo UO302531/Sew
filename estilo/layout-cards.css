@@ -1,0 +1,36 @@
+/* layout-cards.css */
+
+/* Estilo para el contenedor principal del juego */
+main {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* 4 columnas iguales */
+  gap: 1rem;
+  justify-items: center;
+  align-items: center;
+  padding: 2rem;
+}
+
+/* El título ocupa toda la primera fila */
+main > h2,
+main > p {
+  grid-column: 1 / -1; /* Ocupa todas las columnas */
+  text-align: center;
+}
+
+@media (max-width: 465px){
+   main {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* 4 columnas iguales */
+    gap: 1rem;
+    justify-items: center;
+    align-items: center;
+    padding: 2rem;
+  }
+
+/* El título ocupa toda la primera fila */
+  main > h2,
+  main > p {
+    grid-column: 1 / -1; /* Ocupa todas las columnas */
+    text-align: center;
+  }
+}

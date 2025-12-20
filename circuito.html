@@ -1,0 +1,65 @@
+<!DOCTYPE HTML>
+<html lang="es">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="author" content="José Iván Díaz Potenciano"/>
+    <meta name="description" content="Información del circuito, altimetría y mapa dinámico"/>
+    <meta name="keywords" content="MotoGP, Circuito, Mapa, KML, SVG" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MotoGP-Circuito</title>
+    
+    <link rel="stylesheet" type="text/css" href="estilo/estilo.css" />
+    <link rel="stylesheet" type="text/css" href="estilo/layout.css" />
+    <link rel="icon" href="multimedia/favicon.ico" type="image/x-icon">
+
+    <link href='https://api.mapbox.com/mapbox-gl-js/v2.14.1/mapbox-gl.css' rel='stylesheet' />
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src='https://api.mapbox.com/mapbox-gl-js/v2.14.1/mapbox-gl.js'></script>
+    <script src="js/circuito.js"></script>
+</head>
+
+<body>
+    <header>
+        <h1><a href="index.html">MotoGP Desktop</a></h1>
+        <nav>
+            <a href="index.html" title="Información del inicio">Inicio</a>
+            <a href="piloto.html" title="Información del piloto">Piloto</a>
+            <a href="circuito.html" title="Información del circuito" class="active">Circuito</a>
+            <a href="meteorologia.html" title="Información de la meteorología">Meteorología</a>
+            <a href="clasificaciones.php" title="Información sobre las clasificaciones">Clasificaciones</a>
+            <a href="juegos.html" title="Información de los juegos">Juegos</a>
+            <a href="ayuda.html" title="Información sobre la ayuda">Ayuda</a>
+        </nav>
+    </header>
+
+    <p>Estás en: <a href="index.html">Inicio</a> >> <strong>Circuito</strong></p>
+
+    <main>
+        <h2>Información del Circuito</h2>
+
+        <section>
+            <h3>Cargar información del circuito (XML/HTML)</h3>
+            <p>Sube el archivo XML o HTML con los datos del circuito:</p>
+            <input type="file" id="archivoXML" accept=".xml,.html" />
+        </section>
+
+        <section>
+            <h3>Cargar Altimetría (SVG)</h3>
+            <p>Sube el archivo SVG de la altimetría:</p>
+            <input type="file" id="archivoSVG" accept=".svg" />
+            
+            <figure id="contenedor-svg">
+            </figure>
+        </section>
+
+        <section>
+            <h3>Mapa Dinámico y Trazado (KML)</h3>
+            <p>Sube el archivo KML para visualizar el trazado en el mapa:</p>
+            <input type="file" id="archivoKML" accept=".kml" />
+            
+            <div id="mapa"></div>
+        </section>
+    </main>
+</body>
+</html>
