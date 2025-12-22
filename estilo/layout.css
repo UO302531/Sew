@@ -85,7 +85,7 @@ section input {
 
     /* Selector: section > div - especificidad 002 */
     section > div {
-        height: 300px; /* Mapa más pequeño en vertical */
+        height: 300px; /* Modifica el valor del height */
     }
 
     /* Selector: section > figure > svg - especificidad 003 */

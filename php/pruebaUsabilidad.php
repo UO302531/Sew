@@ -1,7 +1,6 @@
 <?php
 require_once('cronometro.php'); 
 
-// Aseguramos que la sesión esté iniciada si cronometro.php no lo hizo
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -10,117 +9,152 @@ class PruebaUsabilidad {
     private $db;
     
     public function __construct() {
-        // Conexión a la base de datos
+        // Conexión
         $this->db = new mysqli("localhost", "DBUSER2025", "DBPSWD2025", "UO302531_DB");
         if ($this->db->connect_error) {
             die("Error de conexión: " . $this->db->connect_error);
         }
+        $this->db->set_charset("utf8mb4");
     }
 
-    public function guardarUsuario($dni, $nombre, $edad, $genero, $pericia) {
-        $stmt = $this->db->prepare("INSERT IGNORE INTO Usuarios (id_usuario, profesion, edad, genero, pericia_informatica) VALUES (?, ?, ?, ?, ?)");
-        $stmt->bind_param("ssisi", $dni, $nombre, $edad, $genero, $pericia);
-        $stmt->execute();
+    // MODIFICADO: Ya no pide DNI, retorna el ID generado
+    public function guardarUsuario($profesion, $edad, $genero, $pericia) {
+        // Quitamos id_usuario del INSERT porque es auto_increment
+        $stmt = $this->db->prepare("INSERT INTO Usuarios (profesion, edad, genero, pericia_informatica) VALUES (?, ?, ?, ?)");
+        // bind_param: s=string, i=int. (profesion, edad, genero, pericia) -> s i s i
+        $stmt->bind_param("sisi", $profesion, $edad, $genero, $pericia);
+        
+        if (!$stmt->execute()) {
+             die("Error al crear usuario: " . $stmt->error);
+        }
+        
+        // Obtenemos el ID autogenerado (1, 2, 3...)
+        $id_generado = $this->db->insert_id;
         $stmt->close();
+        
+        return $id_generado; 
     }
 
-    public function guardarResultados($dni, $tiempo, $dispositivo, $valoracion, $respuestas, $propuestas) {
+    // MODIFICADO: Recibe id_usuario como INT
+    public function guardarResultadosGenerales($id_usuario, $tiempo, $dispositivo, $valoracion, $propuestas) {
         $completado = 1; 
         $tiempo_int = (int)$tiempo; 
         
         $sql = "INSERT INTO ResultadosPrueba 
-                (id_usuario, dispositivo, tiempo_segundos, completado, valoracion, 
-                 respuesta_1, respuesta_2, respuesta_3, respuesta_4, respuesta_5, 
-                 respuesta_6, respuesta_7, respuesta_8, respuesta_9, respuesta_10, 
-                 propuestas_mejora) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                (id_usuario, dispositivo, tiempo_segundos, completado, valoracion, propuestas_mejora) 
+                VALUES (?, ?, ?, ?, ?, ?)";
         
         $stmt = $this->db->prepare($sql);
+        // bind_param: El primer parámetro ahora es 'i' (integer) porque es el ID numérico
+        $stmt->bind_param("isiiis", $id_usuario, $dispositivo, $tiempo_int, $completado, $valoracion, $propuestas);
         
-        $stmt->bind_param("ssiiisssssssssss", 
-            $dni, $dispositivo, $tiempo_int, $completado, $valoracion,
-            $respuestas[0], $respuestas[1], $respuestas[2], $respuestas[3], $respuestas[4],
-            $respuestas[5], $respuestas[6], $respuestas[7], $respuestas[8], $respuestas[9],
-            $propuestas
-        );
+        if (!$stmt->execute()) {
+            die("Error al guardar resultados generales: " . $stmt->error);
+        }
         
-        $stmt->execute();
         $id_generado = $this->db->insert_id;
         $stmt->close();
         
         return $id_generado;
     }
 
-    public function guardarObservacion($id_prueba, $id_usuario, $texto) {
-        // Verificamos que los datos críticos no sean nulos antes de insertar
-        if ($id_prueba === null || $id_usuario === null) {
-            throw new Exception("Datos insuficientes para guardar la observación.");
-        }
+    public function guardarRespuestas($id_prueba, $respuestas) {
+        $sql = "INSERT INTO Respuestas (id_prueba, numero_pregunta, respuesta_texto) VALUES (?, ?, ?)";
+        $stmt = $this->db->prepare($sql);
+        
+        $num_pregunta = 0;
+        $texto_respuesta = "";
+        
+        $stmt->bind_param("iis", $id_prueba, $num_pregunta, $texto_respuesta);
 
-        $stmt = $this->db->prepare("INSERT INTO Observaciones (id_prueba, id_usuario, comentarios_facilitador) VALUES (?, ?, ?)");
-        $stmt->bind_param("iss", $id_prueba, $id_usuario, $texto);
+        foreach ($respuestas as $index => $resp) {
+            $num_pregunta = $index + 1; 
+            $texto_respuesta = $resp;
+            $stmt->execute();
+        }
+        
+        $stmt->close();
+    }
+
+    public function guardarObservacion($id_prueba, $texto) {
+        if (empty($id_prueba)) {
+            throw new Exception("Faltan datos de sesión (ID prueba).");
+        }
+        
+        $stmt = $this->db->prepare("INSERT INTO Observaciones (id_prueba, comentarios_facilitador) VALUES (?, ?)");
+        $stmt->bind_param("is", $id_prueba, $texto);
         $stmt->execute();
         $stmt->close();
     }
 }
 
-// --- LÓGICA DE CONTROL ---
 $gestor = new PruebaUsabilidad();
 $timer = new Cronometro();
 $paso = 1;
+$mensajeError = "";
 
-// PASO 1 -> 2: Guardar Usuario e Iniciar
+// LÓGICA PASO 1 -> 2
 if (isset($_POST['btn_iniciar'])) {
-    $_SESSION['usuario_dni'] = $_POST['dni'];
-    $gestor->guardarUsuario($_POST['dni'], $_POST['profesion'], $_POST['edad'], $_POST['genero'], $_POST['pericia']);
+    // Ya no leemos $_POST['dni']
+    // Guardamos usuario y recuperamos su ID numérico en la sesión
+    $_SESSION['id_usuario_registrado'] = $gestor->guardarUsuario(
+        $_POST['profesion'], 
+        $_POST['edad'], 
+        $_POST['genero'], 
+        $_POST['pericia']
+    );
+    
     $timer->arrancar();
     $paso = 2;
 }
 
-// PASO 2 -> 3: Guardar Resultados y Cuestionario
+// LÓGICA PASO 2 -> 3
 if (isset($_POST['btn_terminar'])) {
     $timer->parar();
     $tiempoFinal = isset($_SESSION['tiempo']) ? $_SESSION['tiempo'] : 0;
-    
-    $array_respuestas = [];
-    for ($i = 1; $i <= 10; $i++) {
-        $r = isset($_POST["p$i"]) ? $_POST["p$i"] : "Sin respuesta";
-        $array_respuestas[] = $r;
-    }
-    
     $propuestas = isset($_POST['propuestas']) ? $_POST['propuestas'] : "";
 
-    $id_prueba = $gestor->guardarResultados(
-        $_SESSION['usuario_dni'], 
-        $tiempoFinal, 
-        $_POST['dispositivo'], 
-        $_POST['valoracion'],
-        $array_respuestas, 
-        $propuestas
-    );
-    
-    $_SESSION['id_prueba_actual'] = $id_prueba;
-    $paso = 3;
+    // Usamos el ID numérico guardado en sesión
+    $idUsuario = isset($_SESSION['id_usuario_registrado']) ? $_SESSION['id_usuario_registrado'] : null;
+
+    if ($idUsuario) {
+        $id_prueba = $gestor->guardarResultadosGenerales(
+            $idUsuario, 
+            $tiempoFinal, 
+            $_POST['dispositivo'], 
+            $_POST['valoracion'],
+            $propuestas
+        );
+
+        $respuestas = [];
+        for ($i = 1; $i <= 10; $i++) {
+            $respuestas[] = isset($_POST["p$i"]) ? $_POST["p$i"] : "";
+        }
+
+        $gestor->guardarRespuestas($id_prueba, $respuestas);
+        
+        $_SESSION['id_prueba_actual'] = $id_prueba;
+        $paso = 3;
+    } else {
+        $mensajeError = "Error: No se ha encontrado el ID del usuario. Reinicie la prueba.";
+        $paso = 1;
+    }
 }
 
-// PASO 3 -> 4: Guardar Observaciones y Finalizar (CORREGIDO)
+// LÓGICA PASO 3 -> 4
 if (isset($_POST['btn_observacion'])) {
-    // Aquí es donde ocurría el error. Ahora leemos de $_POST gracias a los campos ocultos.
-    $idPrueba = isset($_POST['id_prueba_actual']) ? $_POST['id_prueba_actual'] : null;
-    $dniUsuario = isset($_POST['usuario_dni']) ? $_POST['usuario_dni'] : null;
+    $idPrueba = isset($_SESSION['id_prueba_actual']) ? $_SESSION['id_prueba_actual'] : null;
     $observaciones = isset($_POST['observaciones']) ? $_POST['observaciones'] : "";
 
     try {
-        $gestor->guardarObservacion($idPrueba, $dniUsuario, $observaciones);
-        // Limpiamos la sesión solo si todo ha ido bien
+        $gestor->guardarObservacion($idPrueba, $observaciones);
+        // Limpieza de sesión
         unset($_SESSION['tiempo']);
-        unset($_SESSION['usuario_dni']);
+        unset($_SESSION['id_usuario_registrado']); // Limpiamos el ID numérico
         unset($_SESSION['id_prueba_actual']);
         $paso = 4;
     } catch (Exception $e) {
-        echo "<p>Error al guardar: " . $e->getMessage() . "</p>";
-        // Nos quedamos en el paso 3 para que se pueda reintentar si es necesario, 
-        // o puedes forzar el paso 4 si prefieres ignorar el error.
+        $mensajeError = "Error: " . $e->getMessage();
         $paso = 3; 
     }
 }
@@ -130,7 +164,10 @@ if (isset($_POST['btn_observacion'])) {
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name ="viewport" content ="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="José Iván Díaz Potenciano"/>
+    <meta name="description" content="Pruebas de usabilidad del proyecto"/>
+    <meta name ="keywords" content ="Información, comenzar, datos, preguntas, nota, propuestas, mejora, observaciones, guardar" />
     <title>MotoGP - Prueba de Usabilidad</title>
     <link rel="stylesheet" type="text/css" href="../estilo/estilo.css" />
     <link rel="stylesheet" type="text/css" href="../estilo/layout.css" />
@@ -141,28 +178,25 @@ if (isset($_POST['btn_observacion'])) {
     </header>
 
     <main>
+        <?php if ($mensajeError): ?>
+            <p style="color: red; font-weight: bold;"><?php echo $mensajeError; ?></p>
+        <?php endif; ?>
+
         <?php if ($paso == 1): ?>
         <section>
             <h2>1. Datos del Participante</h2>
-            <p>Por favor, introduzca sus datos. El tiempo se medirá automáticamente en segundo plano.</p>
-            
             <form action="#" method="post">
                 <fieldset>
                     <legend>Información Personal</legend>
-
+                    
                     <p>
-                        <label for="dni">Nombre del usuario:</label>
-                        <input type="text" id="dni" name="dni" required placeholder="Ej: Rubén García Fernández">
-                    </p>
-
-                    <p>
-                        <label for="profesion">Profesión / Estudios:</label>
-                        <input type="text" id="profesion" name="profesion" required placeholder="Ej: Estudiante de Ingeniería Informática">
+                        <label for="profesion">Profesión:</label>
+                        <input type="text" id="profesion" name="profesion" required>
                     </p>
 
                     <p>
                         <label for="edad">Edad:</label>
-                        <input type="number" id="edad" name="edad" required min="17" max="99">
+                        <input type="number" id="edad" name="edad" required min="15" max="120" value="25">
                     </p>
 
                     <p>
@@ -175,104 +209,94 @@ if (isset($_POST['btn_observacion'])) {
                     </p>
 
                     <p>
-                        <label for="pericia">Pericia Informática (0 a 10):</label>
+                        <label for="pericia">Pericia Informática (0-10):</label>
                         <input type="number" id="pericia" name="pericia" min="0" max="10" required value="5">
                     </p>
                 </fieldset>
-
-                <p>
-                    <button type="submit" name="btn_iniciar">Comenzar Prueba</button>
-                </p>
+                <p><button type="submit" name="btn_iniciar">Comenzar</button></p>
             </form>
         </section>
         <?php endif; ?>
 
         <?php if ($paso == 2): ?>
         <section>
-            <h2>2. Cuestionario sobre el Proyecto</h2>
-            <p>Navegue por la web en otra pestaña y responda a las siguientes preguntas:</p>
-            
+            <h2>2. Cuestionario de Tareas</h2>
             <form action="#" method="post">
                 <fieldset>
-                    <legend>Búsqueda de Información</legend>
+                    <legend>Preguntas sobre la web</legend>
                     
                     <p>
-                        <label for="p1">1. ¿Cuál es el nombre completo del piloto mencionado?</label>
+                        <label for="p1">1. Nombre del piloto:</label>
                         <input type="text" id="p1" name="p1" required>
                     </p>
 
                     <p>
-                        <label for="p2">2. En 'Circuitos', ¿cuál es la longitud del circuito?</label>
+                        <label for="p2">2. Nombre del circuito mencionado:</label>
                         <input type="text" id="p2" name="p2" required>
                     </p>
 
                     <p>
-                        <label for="p3">3. ¿Qué predicción meteorológica se muestra?</label>
+                        <label for="p3">3. Predicción meteorológica para el día de la carrera:</label>
                         <input type="text" id="p3" name="p3" required>
                     </p>
 
                     <p>
-                        <label for="p4">4. En 'Clasificaciones', ¿quién va líder?</label>
+                        <label for="p4">4. Líder clasificación al acabar la carrera:</label>
                         <input type="text" id="p4" name="p4" required>
                     </p>
 
                     <p>
-                        <label for="p5">5. ¿Tiempo del ganador de la carrera?</label>
+                        <label for="p5">5. Tiempo del ganador:</label>
                         <input type="text" id="p5" name="p5" required>
                     </p>
 
                     <p>
-                        <label for="p6">6. ¿Qué juego de cartas se ofrece?</label>
+                        <label for="p6">6. ¿Qué tipo de juego de cartas se ofrece en la página?:</label>
                         <input type="text" id="p6" name="p6" required>
                     </p>
 
                     <p>
-                        <label for="p7">7. ¿Ciudad donde reside el circuito?</label>
+                        <label for="p7">7. ¿En qué ciudad está el circuito del circuito?:</label>
                         <input type="text" id="p7" name="p7" required>
                     </p>
 
                     <p>
-                        <label for="p8">8. ¿Cuándo fue nominado rookie del año?</label>
+                        <label for="p8">8. ¿En qué año ganó el Rookie del Año?:</label>
                         <input type="text" id="p8" name="p8" required>
                     </p>
 
                     <p>
-                        <label for="p9">9. ¿Cuántas victorias tiene el piloto?</label>
+                        <label for="p9">9. Número de victorias del piloto:</label>
                         <input type="text" id="p9" name="p9" required>
                     </p>
 
                     <p>
-                        <label for="p10">10. ¿Año de debut en MotoGP?</label>
+                        <label for="p10">10. ¿En qué año debutó en MotoGP el piloto mencionado?:</label>
                         <input type="text" id="p10" name="p10" required>
                     </p>
                 </fieldset>
 
                 <fieldset>
-                    <legend>Valoración Final</legend>
-                    
+                    <legend>Evaluación</legend>
                     <p>
-                        <label for="propuestas">Propuestas de mejora para la web:</label>
-                        <textarea id="propuestas" name="propuestas" rows="4" placeholder="Escribe aquí..."></textarea>
+                        <label for="propuestas">Propuestas de mejora:</label>
+                        <textarea id="propuestas" name="propuestas"></textarea>
                     </p>
-
                     <p>
-                        <label for="dispositivo">Dispositivo utilizado:</label>
+                        <label for="dispositivo">Dispositivo usado:</label>
                         <select id="dispositivo" name="dispositivo">
                             <option value="ordenador">Ordenador</option>
                             <option value="tableta">Tableta</option>
-                            <option value="telefono">Teléfono Móvil</option>
+                            <option value="telefono">Teléfono</option>
                         </select>
                     </p>
-
                     <p>
-                        <label for="valoracion">Valoración Global (0 - 10):</label>
-                        <input type="number" id="valoracion" name="valoracion" min="0" max="10" required value="5">
+                        <label for="valoracion">Nota Global (0-10):</label>
+                        <input type="number" id="valoracion" name="valoracion" min="0" max="10" required>
                     </p>
                 </fieldset>
                 
-                <p>
-                    <button type="submit" name="btn_terminar">Terminar Prueba y Enviar</button>
-                </p>
+                <p><button type="submit" name="btn_terminar">Enviar</button></p>
             </form>
         </section>
         <?php endif; ?>
@@ -280,34 +304,23 @@ if (isset($_POST['btn_observacion'])) {
         <?php if ($paso == 3): ?>
         <section>
             <h2>3. Zona del Facilitador</h2>
-            
-            <article>
-                <h3>Estado de la prueba</h3>
-                <p>La prueba ha finalizado.</p>
-            </article>
-
             <form action="#" method="post">
                 <fieldset>
-                    <legend>Informe del Observador</legend>
+                    <legend>Informe</legend>
                     <p>
-                        <label for="observaciones">Comentarios y Observaciones:</label>
-                        <textarea id="observaciones" name="observaciones" rows="5" placeholder="Anotaciones sobre el usuario..."></textarea>
+                        <label for="observaciones">Observaciones:</label>
+                        <textarea id="observaciones" name="observaciones"></textarea>
                     </p>
                 </fieldset>
-
-                <input type="hidden" name="id_prueba_actual" value="<?php echo isset($_SESSION['id_prueba_actual']) ? $_SESSION['id_prueba_actual'] : ''; ?>">
-                <input type="hidden" name="usuario_dni" value="<?php echo isset($_SESSION['usuario_dni']) ? $_SESSION['usuario_dni'] : ''; ?>">
-                <p>
-                    <button type="submit" name="btn_observacion">Guardar y Finalizar</button>
-                </p>
+                <p><button type="submit" name="btn_observacion">Finalizar</button></p>
             </form>
         </section>
         <?php endif; ?>
 
         <?php if ($paso == 4): ?>
         <section>
-            <h2>¡Gracias por participar!</h2>
-            <p>Todos los datos se han guardado exitosamente.</p>
+            <h2>¡Gracias!</h2>
+            <p>Datos guardados correctamente.</p>
             <p><a href="../juegos.html">Volver a Juegos</a></p>
         </section>
         <?php endif; ?>

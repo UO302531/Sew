@@ -9,61 +9,86 @@ class Carrusel {
     constructor(busqueda) {
         this.#busqueda = busqueda;
         this.#actual = 0;
-        this.#maximo = 5; // Requisito: 5 fotos
+        this.#maximo = 5; 
         this.#fotosProcesadas = [];
     }
 
-    getFotografias() {
-        const url = "https://www.flickr.com/services/feeds/photos_public.gne";
-        return $.ajax({
-            url: url,
-            method: "GET",
+    cargarFotos() {
+        $.ajax({
+            url: "https://www.flickr.com/services/feeds/photos_public.gne",
             dataType: "jsonp",
             jsonp: "jsoncallback",
-            data: { tags: this.#busqueda, format: "json" }
-        }).then(data => data.items)
-          .catch(error => { console.error(error); return []; });
+            data: {
+                tags: this.#busqueda,
+                format: "json"
+            },
+            success: (datos) => {
+                this.procesarDatos(datos);
+            },
+            error: () => {
+                console.log("Error al cargar fotos de Flickr");
+            }
+        });
     }
 
-    procesarJSONFotografias(items) {
-        this.#fotosProcesadas = items.slice(0, this.#maximo).map(item => ({
-            titulo: item.title,
-            url: item.media.m
-        }));
+    procesarDatos(datos) {
+        var items = datos.items;
+        
+        for (var i = 0; i < this.#maximo; i++) {
+            if (i >= items.length) break;
+
+            var item = items[i];
+            
+            var urlBuena = item.media.m.replace("_m.jpg", "_z.jpg");
+
+            this.#fotosProcesadas.push({
+                titulo: item.title,
+                url: urlBuena
+            });
+        }
+
+        if (this.#fotosProcesadas.length > 0) {
+            this.pintarPrimeraFoto();
+            this.iniciarRotacion();
+        }
     }
 
-    mostrarFotografias() {
-        if (this.#fotosProcesadas.length === 0) return;
-        const foto = this.#fotosProcesadas[this.#actual];
+    pintarPrimeraFoto() {
+        var foto = this.#fotosProcesadas[this.#actual];
 
-        const $article = $("<article></article>");
-        const $h2 = $(`<h2>Imágenes del circuito de ${this.#busqueda}</h2>`);
-        const $img = $(`<img>`).attr({ src: foto.url, alt: foto.titulo });
+        var $articulo = $("<article>");
+        var $titulo = $("<h2>").text("Imágenes del circuito: " + this.#busqueda);
+        var $imagen = $("<img>");
 
-        $article.append($h2, $img);
-        $("main").prepend($article);
+        $imagen.attr("src", foto.url);
+        $imagen.attr("alt", foto.titulo);
 
-        setInterval(this.cambiarFotografia.bind(this), 3000);
+        $articulo.append($titulo);
+        $articulo.append($imagen);
+
+        $("main").prepend($articulo);
     }
 
-    cambiarFotografia() {
-        if (this.#fotosProcesadas.length === 0) return;
-        this.#actual = (this.#actual + 1) % this.#fotosProcesadas.length;
-        const foto = this.#fotosProcesadas[this.#actual];
-        $("main article img").attr({ src: foto.url, alt: foto.titulo });
+    iniciarRotacion() {
+        setInterval(() => {
+            this.pasarFoto();
+        }, 3000);
+    }
+
+    pasarFoto() {
+        this.#actual++;
+        if (this.#actual >= this.#fotosProcesadas.length) {
+            this.#actual = 0;
+        }
+        var siguienteFoto = this.#fotosProcesadas[this.#actual];
+        $("main article img").attr("src", siguienteFoto.url)
+                             .attr("alt", siguienteFoto.titulo);
     }
 }
 
-
 $(document).ready(function() {
-    // Verificamos si existe la etiqueta main para evitar errores en otras páginas
-    if ($("main").length) {
-        const carrusel = new Carrusel("Circuit Assen"); 
-        carrusel.getFotografias().then(items => {
-            if (items && items.length > 0) {
-                carrusel.procesarJSONFotografias(items);
-                carrusel.mostrarFotografias();
-            }
-        });
+    if ($("main").length > 0) {
+        var miCarrusel = new Carrusel("Circuit Assen");
+        miCarrusel.cargarFotos();
     }
 });

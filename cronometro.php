@@ -4,7 +4,7 @@
     <meta charset="UTF-8"/>
     <meta name="author" content="José Iván Díaz Potenciano"/>
     <meta name="description" content="Cronómetro realizado con PHP para MotoGP-Desktop"/>
-    <meta name="keywords" content="cronómetro, php, tiempo, motogp" />
+    <meta name="keywords" content="cronómetro, php, tiempo, motogp, controles" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MotoGP-Cronómetro PHP</title>
     <link rel="stylesheet" type="text/css" href="estilo/estilo.css" />

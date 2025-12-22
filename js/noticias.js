@@ -1,14 +1,12 @@
 "use strict";
 
 class Noticias {
-    // Atributos privados
     #busqueda;
     #apiKey;
     #urlBase;
 
     constructor() {
         this.#busqueda = "MotoGP";
-        // RECUERDA: Sustituye esto con tu clave real de TheNewsAPI
         this.#apiKey = "W8GBsiw7FsLrvMYGFgCuJYB0xsBBW6LU8xUGtjwq";
         this.#urlBase = "https://api.thenewsapi.com/v1/news/all";
     }
@@ -22,18 +20,23 @@ class Noticias {
                 return response.json();
             })
             .then(data => this.procesarInformacion(data))
-            .catch(error => console.error("Error noticias:", error));
+            .catch(error => {
+                console.error("Error noticias (API agotada o fallo):", error);
+            });
     }
 
     procesarInformacion(data) {
+        $("main section:has(h3:contains('Noticias'))").remove();
+
         const noticias = data.data;
-        const $seccion = $("<section id='noticias-motogp'><h3>Últimas Noticias</h3></section>");
+        const $seccion = $("<section></section>");
+        $seccion.append("<h3>Últimas Noticias</h3>");
 
         noticias.forEach(noticia => {
-            const $article = $("<article class='noticia'></article>");
+            const $article = $("<article></article>");
             $article.append($("<h4></h4>").text(noticia.title));
             $article.append($("<p></p>").text(noticia.description));
-            $article.append($("<p class='fuente'></p>").text(`Fuente: ${noticia.source}`));
+            $article.append($("<p></p>").text(`Fuente: ${noticia.source}`));
             $article.append($("<a>Ver noticia</a>").attr({ href: noticia.url, target: "_blank" }));
             
             $seccion.append($article);
@@ -44,7 +47,6 @@ class Noticias {
 }
 
 $(document).ready(function() {
-    // Comprobamos si estamos en la página correcta buscando si existe main
     if ($("main").length) {
         const noticias = new Noticias();
         noticias.buscar();

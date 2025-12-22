@@ -4,7 +4,7 @@
     <meta charset="UTF-8"/>
     <meta name="author" content="José Iván Díaz Potenciano"/>
     <meta name="description" content="Información del circuito, altimetría y mapa dinámico"/>
-    <meta name="keywords" content="MotoGP, Circuito, Mapa, KML, SVG" />
+    <meta name="keywords" content="MotoGP, Circuito, Mapa, KML, SVG, datos" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MotoGP-Circuito</title>
     
@@ -39,26 +39,21 @@
         <h2>Información del Circuito</h2>
 
         <section>
-            <h3>Cargar información del circuito (XML/HTML)</h3>
-            <label for="archivoXML">Sube el archivo XML o HTML con los datos del circuito:</label>
-            <input type="file" id="archivoXML" accept=".xml,.html" />
-        </section>
+            <h3>Datos del circuito</h3>
+            </section>
 
         <section>
             <h3>Cargar Altimetría (SVG)</h3>
             <label for="archivoSVG">Sube el archivo SVG de la altimetría:</label>
             <input type="file" id="archivoSVG" accept=".svg" />
-            
-            <figure id="contenedor-svg">
-                </figure>
+            <figure></figure>
         </section>
 
         <section>
             <h3>Mapa Dinámico y Trazado (KML)</h3>
             <label for="archivoKML">Sube el archivo KML para visualizar el trazado en el mapa:</label>
             <input type="file" id="archivoKML" accept=".kml" />
-            
-            <article id="mapa"></article>
+            <div id="mapa"></div>
         </section>
     </main>
 </body>

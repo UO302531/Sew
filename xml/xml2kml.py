@@ -1,60 +1,124 @@
 import xml.etree.ElementTree as ET
 
-# Clase para generar el archivo KML
 class Kml:
-    def escribirCabecera(self, f):
-        f.write('<?xml version="1.0" encoding="UTF-8"?>\n')
-        f.write('<kml xmlns="http://www.opengis.net/kml/2.2">\n')
-        f.write('  <Document>\n')
-        f.write('    <name>Circuito TT Assen</name>\n')
-        f.write('    <Placemark>\n')
-        f.write('      <name>Recorrido completo</name>\n')
-        f.write('      <Style>\n')
-        f.write('        <LineStyle>\n')
-        f.write('          <color>ff0000ff</color>\n')  # rojo
-        f.write('        </LineStyle>\n')
-        f.write('      </Style>\n')
-        f.write('      <LineString>\n')
-        f.write('        <tessellate>1</tessellate>\n')
-        f.write('        <altitudeMode>absolute</altitudeMode>\n')
-        f.write('        <coordinates>\n')
+    """
+    Clase para generar archivos KML de forma estructurada.
+    """
+    def __init__(self, filename):
+        self.filename = filename
+        self.content = []
 
-    def escribirCoordenadas(self, f, coordenadas):
+    def add(self, text):
+        """Añade texto al contenido interno"""
+        self.content.append(text + "\n")
+
+    def write_header(self, nombre_documento):
+        """Escribe la cabecera del KML"""
+        self.add('<?xml version="1.0" encoding="UTF-8"?>')
+        self.add('<kml xmlns="http://www.opengis.net/kml/2.2">')
+        self.add('<Document>')
+        self.add(f'    <name>{nombre_documento}</name>')
+    
+    def write_style(self):
+        """Define el estilo de la línea (rojo)"""
+        self.add('    <Style id="redLine">')
+        self.add('      <LineStyle>')
+        self.add('        <color>ff0000ff</color>') # Rojo en formato KML (aabbggrr)
+        self.add('        <width>4</width>')
+        self.add('      </LineStyle>')
+        self.add('    </Style>')
+
+    def write_placemark(self, nombre, coordenadas):
+        """Escribe el Placemark con el LineString"""
+        self.add('    <Placemark>')
+        self.add(f'      <name>{nombre}</name>')
+        self.add('      <styleUrl>#redLine</styleUrl>')
+        self.add('      <LineString>')
+        self.add('        <tessellate>1</tessellate>')
+        self.add('        <altitudeMode>absolute</altitudeMode>')
+        self.add('        <coordinates>')
+        
+        # Añadir todas las coordenadas formateadas
         for coord in coordenadas:
-            f.write(f'          {coord}\n')
+            self.add(f'          {coord}')
+            
+        self.add('        </coordinates>')
+        self.add('      </LineString>')
+        self.add('    </Placemark>')
 
-    def escribirCierre(self, f):
-        f.write('        </coordinates>\n')
-        f.write('      </LineString>\n')
-        f.write('    </Placemark>\n')
-        f.write('  </Document>\n')
-        f.write('</kml>\n')
+    def write_footer(self):
+        """Cierra las etiquetas del documento"""
+        self.add('</Document>')
+        self.add('</kml>')
 
-# 1. Leo el archivo XML y creo el árbol DOM
-arbol = ET.parse('circuitoEsquema.xml')
-raiz = arbol.getroot()
+    def save(self):
+        """Guarda el contenido en el archivo final"""
+        try:
+            with open(self.filename, 'w', encoding='utf-8') as f:
+                f.write("".join(self.content))
+            print(f"✅ Archivo '{self.filename}' generado correctamente.")
+        except IOError as e:
+            print(f"❌ Error al escribir el archivo: {e}")
 
-# 2. Se necesita definir el namespace usado en el XML
+# ---------------------------------------------------------
+# PROCESAMIENTO DEL XML (Usando XPath)
+# ---------------------------------------------------------
+
+try:
+    arbol = ET.parse('circuitoEsquema.xml')
+    raiz = arbol.getroot()
+except FileNotFoundError:
+    print("❌ Error: No se encuentra el archivo 'circuitoEsquema.xml'")
+    exit()
+except ET.ParseError:
+    print("❌ Error: El archivo XML está mal formado.")
+    exit()
+
+# Definición del Namespace (Vital para que funcionen los XPath)
 ns = {'u': 'http://www.uniovi.es'}
 
-# 3. Obtengo todos los elementos <tramo> dentro del XML
+# 1. Obtener el nombre del circuito para usarlo en el KML
+# XPath: Busca el elemento <nombre> hijo directo de la raíz
+nombre_circuito = "Circuito"
+nodo_nombre = raiz.find('./u:nombre', ns)
+if nodo_nombre is not None:
+    nombre_circuito = nodo_nombre.text.strip()
+
+# 2. Obtener todos los tramos
+# XPath: Busca todos los elementos <tramo> descendientes de la raíz
 tramos = raiz.findall('.//u:tramo', ns)
 
-# 4. Extraigo las coordenadas de cada tramo y las almaceno en una lista de cadenas formateadas "lon,lat,alt"
-coordenadas = []
-for i, tramo in enumerate(tramos, start=1):
-    lon = tramo.find('./u:longitud_coord', ns).text.strip()
-    lat = tramo.find('./u:latitud', ns).text.strip()
-    alt = tramo.find('./u:altitud', ns).text.strip()
-    coordenadas.append(f"{lon},{lat},{alt}")
-    print(f"Tramo {i}: {lon}, {lat}, {alt}")
+coordenadas_formateadas = []
 
-kml = Kml()
+print(f"Procesando {len(tramos)} tramos...")
 
-# 5. Sintaxis archivo kml
-with open('circuito.kml', 'w', encoding='utf-8') as f:
-    kml.escribirCabecera(f)
-    kml.escribirCoordenadas(f, coordenadas)
-    kml.escribirCierre(f)
+for tramo in tramos:
+    # 3. Extraer datos usando XPath relativo al tramo actual
+    # Es importante usar el namespace 'ns' en cada llamada
+    lon_elem = tramo.find('./u:longitud_coord', ns)
+    lat_elem = tramo.find('./u:latitud', ns)
+    alt_elem = tramo.find('./u:altitud', ns)
 
-print("El archivo circuito.kml ha sido generado correctamente.")
+    # Verificamos que existan los datos antes de añadirlos
+    if lon_elem is not None and lat_elem is not None and alt_elem is not None:
+        lon = lon_elem.text.strip()
+        lat = lat_elem.text.strip()
+        alt = alt_elem.text.strip()
+        
+        # Formato KML estándar: longitud,latitud,altitud
+        coordenadas_formateadas.append(f"{lon},{lat},{alt}")
+
+# ---------------------------------------------------------
+# GENERACIÓN DEL KML
+# ---------------------------------------------------------
+
+kml = Kml('circuito.kml')
+
+# Construcción secuencial del archivo
+kml.write_header(nombre_circuito)
+kml.write_style()
+kml.write_placemark("Recorrido del Circuito", coordenadas_formateadas)
+kml.write_footer()
+
+# Guardar en disco
+kml.save()

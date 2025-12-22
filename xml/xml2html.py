@@ -1,16 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
-"""
-xml2html.py
-Genera /xml/InfoCircuito.html a partir de /xml/circuitoEsquema.xml
-Cumple:
- - Sin estilos inline ni <div>
- - Enlaza correctamente /estilo/estilo.css
- - Imágenes y vídeos desde /multimedia/
- - No incluye punto de origen ni tramos
-"""
-
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -19,176 +6,218 @@ from pathlib import Path
 # ---------------------------
 BASE_DIR = Path(__file__).resolve().parent
 XML_FILE = BASE_DIR / "circuitoEsquema.xml"
-OUTPUT_FILE = BASE_DIR / "InfoCircuito.html"
+# En el servidor estará en xml/InfoCircuito.html
+OUTPUT_FILE = BASE_DIR / "InfoCircuito.html" 
 
-# Enlace relativo a las carpetas externas
-CSS_PATH = "../estilo/estilo.css"
-
-# Variables individuales para imágenes y vídeos
-CIRCUITO_PATH = "../multimedia/grada_circuito.jpg"
-META_PATH = "../multimedia/meta_circuito.jpg"
-PANORAMA_PATH = "../multimedia/panorama.jpg"
-
-ENTREVISTA_PATH = "../multimedia/entrevista_circuito.mp4"
-VUELTA_PATH = "../multimedia/vuelta_circuito.mp4"
+CIRCUITO_PATH = "multimedia/grada_circuito.jpg"
+META_PATH = "multimedia/meta_circuito.jpg"
+PANORAMA_PATH = "multimedia/panorama.jpg"
+ENTREVISTA_PATH = "multimedia/entrevista_circuito.mp4"
+VUELTA_PATH = "multimedia/vuelta_circuito.mp4"
 
 
-class Html:
-    """Clase auxiliar para generar el HTML."""
+class HtmlBuilder:
     def __init__(self, filename):
         self.filename = filename
-        self.sections = []
+        self.content = []
 
-    def header(self, title="Información del Circuito"):
-        return f"""<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{title}</title>
-    <link rel="stylesheet" href="{CSS_PATH}">
-</head>
-<body>
-    <header>
-        <h1>{title}</h1>
-    </header>
-"""
+    # Sin DOCTYPE/HTML/HEAD/BODY para ser un fragmento válido
+    def start_document(self):
+        pass
 
-    def footer(self):
-        return """    <footer>
-        <p>2025 MotoGP Desktop - Universidad de Oviedo</p>
-    </footer>
-</body>
-</html>
-"""
+    def add_section(self, html_content):
+        self.content.append(html_content + "\n")
 
-    def add(self, content):
-        self.sections.append(content + "\n")
+    def end_document(self):
+        pass
 
     def save(self):
         with open(self.filename, "w", encoding="utf-8") as f:
-            f.write(self.header())
-            for section in self.sections:
-                f.write(section)
-            f.write(self.footer())
+            f.write("".join(self.content))
 
+
+def get_xpath(root, path, ns):
+    element = root.find(path, ns)
+    if element is not None and element.text is not None:
+        return element.text.strip()
+    return "Desconocido"
 
 # ---------------------------
 # Procesamiento del XML
 # ---------------------------
-tree = ET.parse(XML_FILE)
-root = tree.getroot()
+try:
+    tree = ET.parse(XML_FILE)
+    root = tree.getroot()
+except FileNotFoundError:
+    print(f"Error: No se encuentra el archivo {XML_FILE}")
+    exit()
+
 ns = {'u': 'http://www.uniovi.es'}
 
-html = Html(OUTPUT_FILE)
+html = HtmlBuilder(OUTPUT_FILE)
+html.start_document()
 
-# Nombre del circuito
-nombre = root.findtext("u:nombre", namespaces=ns)
-html.add(f"<section>\n  <h2> {nombre}</h2>\n</section>")
-
-# Dimensiones
-longitud = root.findtext("u:dimensiones/u:longitud", namespaces=ns)
-anchura = root.findtext("u:dimensiones/u:anchura", namespaces=ns)
-html.add(f"""
+# 1. Nombre
+nombre = get_xpath(root, "./u:nombre", ns)
+html.add_section(f"""
 <section>
-  <h3>Dimensiones</h3>
-  <p>Longitud: <strong>{longitud} m</strong></p>
-  <p>Anchura: <strong>{anchura} m</strong></p>
+    <h2>{nombre}</h2>
 </section>
 """)
 
-# Información de la carrera
-fecha = root.findtext("u:fecha_carrera", namespaces=ns)
-hora = root.findtext("u:hora_inicio", namespaces=ns)
-vueltas = root.findtext("u:numero_vueltas", namespaces=ns)
-localidad = root.findtext("u:localidad", namespaces=ns)
-pais = root.findtext("u:pais", namespaces=ns)
-patrocinador = root.findtext("u:patrocinador", namespaces=ns)
+# 2. Dimensiones
+longitud = get_xpath(root, "./u:dimensiones/u:longitud", ns)
+anchura = get_xpath(root, "./u:dimensiones/u:anchura", ns)
 
-html.add(f"""
+html.add_section(f"""
 <section>
-  <h3>Datos de la carrera</h3>
-  <table>
-    <thead>
-      <tr>
-        <th id="th-fecha" scope="row">Fecha</th><th id="th-hora" scope="row">Hora</th><th id="th-vueltas" scope="row">Vueltas</th><th id="th-localidad" scope="row">Localidad</th><th id="th-pais" scope="row">País</th><th id="th-patrocinador" scope="row">Patrocinador</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td headers="th-fecha">{fecha}</td><td headers="th-hora">{hora}</td><td headers="th-vueltas">{vueltas}</td><td headers="th-localidad">{localidad}</td><td headers="th-pais">{pais}</td><td headers="th-patrocinador">{patrocinador}</td>
-      </tr>
-    </tbody>
-  </table>
+    <h3>Dimensiones</h3>
+    <p>Longitud: {longitud} m</p>
+    <p>Anchura: {anchura} m</p>
 </section>
 """)
 
-# Referencias
-referencias = root.findall("u:referencias/u:referencia", ns)
-if referencias:
-    html.add("<section>\n  <h3>Referencias</h3>\n  <ul>")
-    for ref in referencias:
+# 3. Datos de la carrera
+# ELIMINADOS LOS ID Y HEADERS para cumplir con "no ids"
+fecha = get_xpath(root, "./u:fecha_carrera", ns)
+hora = get_xpath(root, "./u:hora_inicio", ns)
+vueltas = get_xpath(root, "./u:numero_vueltas", ns)
+localidad = get_xpath(root, "./u:localidad", ns)
+pais = get_xpath(root, "./u:pais", ns)
+patrocinador = get_xpath(root, "./u:patrocinador", ns)
+
+html.add_section(f"""
+<section>
+    <h3>Datos de la carrera</h3>
+    <table>
+        <tbody>
+            <tr>
+                <th>Fecha</th>
+                <td>{fecha}</td>
+            </tr>
+            <tr>
+                <th>Hora</th>
+                <td>{hora}</td>
+            </tr>
+            <tr>
+                <th>Vueltas</th>
+                <td>{vueltas}</td>
+            </tr>
+            <tr>
+                <th>Localidad</th>
+                <td>{localidad}</td>
+            </tr>
+            <tr>
+                <th>País</th>
+                <td>{pais}</td>
+            </tr>
+            <tr>
+                <th>Patrocinador</th>
+                <td>{patrocinador}</td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+""")
+
+# 4. Referencias
+referencias_elems = root.findall("./u:referencias/u:referencia", ns)
+if referencias_elems:
+    lista_html = "<ul>"
+    for ref in referencias_elems:
         url = ref.text.strip()
-        html.add(f"    <li><a href='{url}' target='_blank' rel='noopener'>{url}</a></li>")
-    html.add("  </ul>\n</section>")
-
-# Galería de fotos (usando variables individuales)
-html.add("<section>\n  <h3>Galería de Fotos</h3>\n  <section>")
-html.add(f"    <figure><img src='{CIRCUITO_PATH}' alt='Panorama de la grada'><figcaption>Grada del circuito</figcaption></figure>")
-html.add(f"    <figure><img src='{META_PATH}' alt='Recta de meta'><figcaption>Recta de meta</figcaption></figure>")
-html.add(f"    <figure><img src='{PANORAMA_PATH}' alt='Panorama general'><figcaption>Panorama del circuito</figcaption></figure>")
-html.add("  </section>\n</section>")
-
-# Galería de vídeos (usando variables individuales)
-html.add("<section>\n  <h3>Galería de Vídeos</h3>\n  <section>")
-html.add(f"""
-    <figure>
-      <video controls>
-        <source src='{VUELTA_PATH}' type='video/mp4'>
-        Tu navegador no soporta la reproducción de video.
-      </video>
-      <figcaption>Vuelta completa al circuito</figcaption>
-    </figure>
-""")
-html.add(f"""
-    <figure>
-      <video controls>
-        <source src='{ENTREVISTA_PATH}' type='video/mp4'>
-        Tu navegador no soporta la reproducción de video.
-      </video>
-      <figcaption>Entrevista en el circuito</figcaption>
-    </figure>
-""")
-html.add("  </section>\n</section>")
-
-# Ganador
-ganador = root.findtext("u:ganador/u:nombre", namespaces=ns)
-tiempo = root.findtext("u:ganador/u:tiempo", namespaces=ns)
-html.add(f"""
+        lista_html += f"<li><a href='{url}' target='_blank' rel='noopener' title='Abre en nueva pestaña: {url}'>Referencia externa</a></li>"
+    lista_html += "</ul>"
+    
+    html.add_section(f"""
 <section>
-  <h3>Ganador</h3>
-  <p><strong>{ganador}</strong> con un tiempo de <strong>{tiempo}</strong></p>
+    <h3>Referencias</h3>
+    {lista_html}
 </section>
 """)
 
-# Clasificación mundial
-pilotos = root.findall("u:clasificacion_mundial/u:piloto", ns)
-if pilotos:
-    html.add("""
+# 5. Galería de Fotos
+# CAMBIO: Eliminada la etiqueta interna <section> o <div>. Las figuras van directas.
+html.add_section(f"""
 <section>
-  <h3>Clasificación Mundial</h3>
-  <table>
-    <thead>
-      <tr><th>Posición</th><th>Piloto</th></tr>
-    </thead>
-    <tbody>
+    <h3>Galería de Fotos</h3>
+    <figure>
+        <img src='{CIRCUITO_PATH}' alt='Vista de la grada llena de espectadores' />
+        <figcaption>Grada del circuito</figcaption>
+    </figure>
+    <figure>
+        <img src='{META_PATH}' alt='Vista de la recta de meta desde la pista' />
+        <figcaption>Recta de meta</figcaption>
+    </figure>
+    <figure>
+        <img src='{PANORAMA_PATH}' alt='Vista panorámica de todo el circuito' />
+        <figcaption>Panorama del circuito</figcaption>
+    </figure>
+</section>
 """)
-    for piloto in pilotos:
-        nombre_piloto = piloto.findtext("u:nombre", namespaces=ns)
-        posicion = piloto.findtext("u:posicion", namespaces=ns)
-        html.add(f"      <tr><td>{posicion}</td><td>{nombre_piloto}</td></tr>")
-    html.add("    </tbody>\n  </table>\n</section>")
 
-# Guardar HTML final
+# 6. Galería de Vídeos
+# CAMBIO: Eliminada la etiqueta interna.
+html.add_section(f"""
+<section>
+    <h3>Galería de Vídeos</h3>
+    <figure>
+        <video controls preload="metadata">
+            <source src='{VUELTA_PATH}' type='video/mp4' />
+            Tu navegador no soporta la reproducción de video.
+        </video>
+        <figcaption>Vuelta completa al circuito</figcaption>
+    </figure>
+    <figure>
+        <video controls preload="metadata">
+            <source src='{ENTREVISTA_PATH}' type='video/mp4' />
+            Tu navegador no soporta la reproducción de video.
+        </video>
+        <figcaption>Entrevista en el circuito</figcaption>
+    </figure>
+</section>
+""")
+
+# 7. Ganador
+ganador_nom = get_xpath(root, "./u:ganador/u:nombre", ns)
+ganador_time = get_xpath(root, "./u:ganador/u:tiempo", ns)
+
+html.add_section(f"""
+<section>
+    <h3>Ganador</h3>
+    <p>{ganador_nom} con un tiempo de {ganador_time}</p>
+</section>
+""")
+
+# 8. Clasificación Mundial
+pilotos_elems = root.findall("./u:clasificacion_mundial/u:piloto", ns)
+
+if pilotos_elems:
+    filas_html = ""
+    for piloto in pilotos_elems:
+        nombre_p = get_xpath(piloto, "./u:nombre", ns)
+        posicion_p = get_xpath(piloto, "./u:posicion", ns)
+        
+        filas_html += f"<tr><td>{posicion_p}</td><td>{nombre_p}</td></tr>"
+
+    html.add_section(f"""
+<section>
+    <h3>Clasificación Mundial</h3>
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Posición</th>
+                <th scope="col">Piloto</th>
+            </tr>
+        </thead>
+        <tbody>
+            {filas_html}
+        </tbody>
+    </table>
+</section>
+""")
+
+html.end_document()
 html.save()
-print("✅ Archivo 'InfoCircuito.html' generado correctamente en /xml/")
+
+print(f"✅ Archivo '{OUTPUT_FILE.name}' generado correctamente (Sin divs, ids, ni sections anidadas).")

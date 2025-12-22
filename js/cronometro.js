@@ -1,7 +1,6 @@
 "use strict";
 
 class Cronometro {
-  // Atributos privados
   #tiempo;
   #inicio;
   #corriendo;
@@ -15,7 +14,7 @@ class Cronometro {
   }
 
   arrancar() {
-    if (this.#corriendo) return; // Evitar múltiples intervalos
+    if (this.#corriendo) return;
 
     try {
       this.#inicio = Temporal.Now.instant();
@@ -65,7 +64,6 @@ class Cronometro {
     this.#mostrar();
   }
 
-  // Método público para enlazar los botones desde dentro de la clase
   inicializarBotones(selectorBotones) {
     const botones = document.querySelectorAll(selectorBotones);
     if (botones.length >= 3) {

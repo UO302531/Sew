@@ -1,14 +1,13 @@
 "use strict";
 
 class Memoria {
-  // Atributos privados
   #tablero_bloqueado;
   #primera_carta;
   #segunda_carta;
   #cronometro;
 
   constructor() {
-    this.#tablero_bloqueado = true;  // el tablero está bloqueado al inicio
+    this.#tablero_bloqueado = true;
     this.#primera_carta = null;
     this.#segunda_carta = null;
 
@@ -20,7 +19,6 @@ class Memoria {
     this.#cronometro.arrancar();
   }
 
-  // Métodos públicos (se mantienen exactamente como en tu versión)
   voltearCarta(carta) {
     if (
       this.#tablero_bloqueado ||
@@ -120,7 +118,6 @@ class Memoria {
   }
 }
 
-// Inicialización estricta: el objeto gestiona todo internamente
 document.addEventListener("DOMContentLoaded", () => {
   const juegoMemoria = new Memoria();
 

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="author" content="José Iván Díaz Potenciano">
     <meta name="description" content="Información sobre las clasificaciones del proyecto MotoGP-Desktop">
-    <meta name="keywords" content="motogp, clasificaciones, resultados, xml">
+    <meta name="keywords" content="motogp, clasificaciones, resultados, piloto, carrera">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MotoGP-Clasificaciones</title>
     <link rel="stylesheet" type="text/css" href="estilo/estilo.css">
@@ -38,15 +38,11 @@
             public function consultar() {
                 if (file_exists($this->documento)) {
                     $xml = simplexml_load_file($this->documento);
-                    
-                    // Gestión de namespaces
                     $namespaces = $xml->getNamespaces(true);
-                    // Si existe un namespace por defecto, lo registramos para poder usarlo o accedemos a los hijos usándolo
                     if(isset($namespaces[''])) {
                          $xml->registerXPathNamespace('u', $namespaces['']);
                          $datos = $xml->children($namespaces['']);
                     } else {
-                        // Si no hay namespace, accedemos directamente
                         $datos = $xml;
                     }
                     

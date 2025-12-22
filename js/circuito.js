@@ -2,178 +2,142 @@
 
 class Circuito {
     constructor() {
-        this.comprobarApiFile();
-    }
-
-    comprobarApiFile() {
-        // Tarea 2: Verificar soporte API File [cite: 52]
-        if (!(window.File && window.FileReader && window.FileList && window.Blob)) {
-            $("main").append("<p>¡Error! Este navegador no soporta el API File.</p>");
+        if ($("h3:contains('Datos del circuito')").length > 0) {
+            this.cargarInfo();
         }
     }
 
-    leerArchivoHTML(files) {
-        // Tarea 3: Lectura del archivo [cite: 61]
-        const archivo = files[0];
-        const lector = new FileReader();
-
-        lector.onload = (evento) => {
-            // Tarea 4: Mostrar contenido en el HTML [cite: 73]
-            // Simplemente inyectamos el HTML que viene del archivo
-            $("#contenedor-xml").html(evento.target.result);
-        };
-
-        lector.readAsText(archivo);
+    cargarInfo() {
+        fetch("xml/InfoCircuito.html")
+            .then(response => response.text())
+            .then(datos => {
+                $("h3:contains('Datos del circuito')").after(datos);
+                $("main img").css("width", "100%");
+            })
+            .catch(error => {
+                console.log("No se pudo cargar la info externa");
+            });
     }
 }
 
-
-class CargadorSVG {
-    
-    // Tarea 1: Método leerArchivoSVG [cite: 98]
-    leerArchivoSVG(files) {
-        const archivo = files[0];
-        const lector = new FileReader();
-
-        lector.onload = (evento) => {
-            // Tarea 1: Insertar SVG (mostrar contenido) [cite: 98]
-            $("#contenedor-svg").html(evento.target.result);
-        };
-
-        lector.readAsText(archivo);
-    }
-}
-
-/* ==============================================
-   EJERCICIO 3: Clase CargadorKML
-   ============================================== */
-class CargadorKML {
-    #mapa;
-    #token;
-
+class CargadorArchivos {
     constructor() {
-        // Pega tu token de MapBox aquí
-        this.#token = "pk.eyJ1IjoiZXZlLTEyMyIsImEiOiJjbWlxYzF3MGswbGZiM2NzY29ua3hsN2ExIn0.Wrj7EUjNr8EhHUnfocHSLA";
-        this.#mapa = null;
+        var inputSVG = document.getElementById("archivoSVG");
+        if (inputSVG) {
+            inputSVG.onchange = (e) => {
+                this.procesarSVG(e.target.files[0]);
+            };
+        }
+
+        var inputKML = document.getElementById("archivoKML");
+        if (inputKML) {
+            inputKML.onchange = (e) => {
+                this.procesarKML(e.target.files[0]);
+            };
+        }
+        
+        this.tokenMapbox = "pk.eyJ1IjoiZXZlLTEyMyIsImEiOiJjbWlxYzF3MGswbGZiM2NzY29ua3hsN2ExIn0.Wrj7EUjNr8EhHUnfocHSLA";
+        this.mapa = null;
     }
 
-    initMapa() {
-        // Tarea 5: Crear mapa dinámico sobre el div 
-        mapboxgl.accessToken = this.#token;
+    procesarSVG(archivo) {       
+        var lector = new FileReader();
+        lector.onload = (e) => {
+            var zonaDibujo = $("#archivoSVG").siblings("figure");
+            
+            zonaDibujo.html(e.target.result);
+            
+            zonaDibujo.css("display", "block"); 
+            zonaDibujo.find("svg").attr("width", "100%");
+        };
+        lector.readAsText(archivo);
+    }
+
+    procesarKML(archivo) {
+        var lector = new FileReader();
+        lector.onload = (e) => {
+            var xmlContent = e.target.result;
+            
+            var parser = new DOMParser();
+            var xmlDoc = parser.parseFromString(xmlContent, "text/xml");
+            
+            var coordenadasTag = xmlDoc.getElementsByTagName("coordinates")[0];
+            
+            if (coordenadasTag) {
+                var textoCoordenadas = coordenadasTag.textContent.trim();
+                var lineas = textoCoordenadas.split(/\s+/);
+                var puntosMapa = [];
+
+                for (var i = 0; i < lineas.length; i++) {
+                    var partes = lineas[i].split(",");
+                    puntosMapa.push([parseFloat(partes[0]), parseFloat(partes[1])]);
+                }
+
+                if (puntosMapa.length > 0) {
+                    this.dibujarMapa(puntosMapa);
+                }
+            }
+        };
+        lector.readAsText(archivo);
+    }
+
+    dibujarMapa(puntos) {
+        var contenedor = document.getElementById("mapa");
         
-        // Contenedor 'mapa' (el div del HTML)
-        this.#mapa = new mapboxgl.Map({
+        contenedor.style.display = "block";
+        contenedor.style.height = "400px";
+        contenedor.style.width = "100%";
+
+        mapboxgl.accessToken = this.tokenMapbox;
+
+        if (this.mapa) {
+            this.mapa.remove();
+        }
+
+        this.mapa = new mapboxgl.Map({
             container: 'mapa',
             style: 'mapbox://styles/mapbox/streets-v11',
-            center: [6.528, 52.958], // Coordenadas iniciales (Assen)
-            zoom: 12
+            center: puntos[0],
+            zoom: 14
         });
-        
-        this.#mapa.addControl(new mapboxgl.NavigationControl());
-    }
 
-    // Tarea 4: Método leerArchivoKML [cite: 161]
-    leerArchivoKML(files) {
-        const archivo = files[0];
-        const lector = new FileReader();
+        this.mapa.addControl(new mapboxgl.NavigationControl());
 
-        lector.onload = (evento) => {
-            // Procesar XML/KML
-            this.procesarKML(evento.target.result);
-        };
-
-        lector.readAsText(archivo);
-    }
-
-    procesarKML(xmlTexto) {
-        // Extraer coordenadas (Tarea 4) [cite: 162]
-        const parser = new DOMParser();
-        const xmlDoc = parser.parseFromString(xmlTexto, "text/xml");
-        const coordenadasTag = xmlDoc.getElementsByTagName("coordinates")[0];
-        
-        if (coordenadasTag) {
-            const coordenadasRaw = coordenadasTag.childNodes[0].nodeValue.trim();
-            const puntos = coordenadasRaw.split(/\s+/).map(punto => {
-                const [lon, lat] = punto.split(",");
-                return [parseFloat(lon), parseFloat(lat)];
-            });
-
-            // Tarea 5: Llamada a insertarCapaKML [cite: 157]
-            this.insertarCapaKML(puntos);
-        }
-    }
-
-    insertarCapaKML(coordenadas) {
-        if (!this.#mapa) return;
-
-        // Tarea 5: Fijar punto origen [cite: 182]
-        this.#mapa.setCenter(coordenadas[0]);
-        new mapboxgl.Marker({ color: 'red' })
-            .setLngLat(coordenadas[0])
-            .addTo(this.#mapa);
-
-        // Tarea 5: Representar tramos con poli-línea [cite: 184]
-        const agregarLinea = () => {
-            if (this.#mapa.getSource('ruta')) {
-                this.#mapa.removeLayer('ruta');
-                this.#mapa.removeSource('ruta');
-            }
-
-            this.#mapa.addSource('ruta', {
+        this.mapa.on('load', () => {
+            this.mapa.addSource('ruta', {
                 'type': 'geojson',
                 'data': {
                     'type': 'Feature',
                     'properties': {},
                     'geometry': {
                         'type': 'LineString',
-                        'coordinates': coordenadas
+                        'coordinates': puntos
                     }
                 }
             });
 
-            this.#mapa.addLayer({
+            this.mapa.addLayer({
                 'id': 'ruta',
                 'type': 'line',
                 'source': 'ruta',
-                'layout': { 'line-join': 'round', 'line-cap': 'round' },
-                'paint': { 'line-color': '#FF0000', 'line-width': 5 }
+                'layout': {
+                    'line-join': 'round',
+                    'line-cap': 'round'
+                },
+                'paint': {
+                    'line-color': 'red',
+                    'line-width': 3
+                }
             });
-        };
 
-        if (this.#mapa.loaded()) {
-            agregarLinea();
-        } else {
-            this.#mapa.on('load', agregarLinea);
-        }
+            var bounds = new mapboxgl.LngLatBounds();
+            puntos.forEach(p => bounds.extend(p));
+            this.mapa.fitBounds(bounds, { padding: 40 });
+        });
     }
 }
 
-
 $(document).ready(function() {
-    
-    // Instanciar Ejercicio 1
-    if ($("#archivoXML").length) {
-        const circuito = new Circuito();
-        $("#archivoXML").on("change", function(evt) {
-            circuito.leerArchivoHTML(this.files);
-        });
-    }
-
-    // Instanciar Ejercicio 2
-    if ($("#archivoSVG").length) {
-        const cargadorSVG = new CargadorSVG();
-        $("#archivoSVG").on("change", function(evt) {
-            cargadorSVG.leerArchivoSVG(this.files);
-        });
-    }
-
-    // Instanciar Ejercicio 3
-    if ($("#mapa").length) {
-        const cargadorKML = new CargadorKML();
-        cargadorKML.initMapa();
-
-        $("#archivoKML").on("change", function(evt) {
-            cargadorKML.leerArchivoKML(this.files);
-        });
-    }
+    new Circuito();
+    new CargadorArchivos();
 });

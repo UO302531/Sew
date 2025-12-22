@@ -1,11 +1,11 @@
-
 CREATE DATABASE IF NOT EXISTS UO302531_DB
 CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 
 USE UO302531_DB;
 
+-- Tabla Usuarios modificada: id_usuario es INT AUTO_INCREMENT
 CREATE TABLE Usuarios (
-    id_usuario VARCHAR(50) NOT NULL,
+    id_usuario INT AUTO_INCREMENT NOT NULL,
     profesion VARCHAR(100),
     edad INT,
     genero VARCHAR(50),
@@ -13,24 +13,13 @@ CREATE TABLE Usuarios (
     PRIMARY KEY (id_usuario)
 ) ENGINE=InnoDB;
 
+-- Tabla ResultadosPrueba modificada: id_usuario ahora es INT
 CREATE TABLE ResultadosPrueba (
     id_prueba INT AUTO_INCREMENT NOT NULL,
-    id_usuario VARCHAR(50) NOT NULL,
+    id_usuario INT NOT NULL, 
     dispositivo ENUM('ordenador', 'tableta', 'telefono') NOT NULL,
     tiempo_segundos INT,
     completado BOOLEAN,
-    
-    respuesta_1 TEXT,
-    respuesta_2 TEXT,
-    respuesta_3 TEXT,
-    respuesta_4 TEXT,
-    respuesta_5 TEXT,
-    respuesta_6 TEXT,
-    respuesta_7 TEXT,
-    respuesta_8 TEXT,
-    respuesta_9 TEXT,
-    respuesta_10 TEXT,
-
     propuestas_mejora TEXT,
     valoracion INT CHECK (valoracion BETWEEN 0 AND 10),
     
@@ -39,17 +28,28 @@ CREATE TABLE ResultadosPrueba (
         ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE Observaciones (
-    id_observacion INT AUTO_INCREMENT NOT NULL,
+CREATE TABLE Respuestas (
+    id_respuesta INT AUTO_INCREMENT NOT NULL,
     id_prueba INT NOT NULL,
-    id_usuario VARCHAR(50) NOT NULL,
-    comentarios_facilitador TEXT,
-    PRIMARY KEY (id_observacion),
+    numero_pregunta INT NOT NULL,
+    respuesta_texto TEXT,
+    
+    PRIMARY KEY (id_respuesta),
     FOREIGN KEY (id_prueba) REFERENCES ResultadosPrueba(id_prueba)
-        ON DELETE CASCADE,
-    FOREIGN KEY (id_usuario) REFERENCES Usuarios(id_usuario)
         ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-GRANT ALL PRIVILEGES ON UOXXXXXX_DB.* TO 'DBUSER2025'@'localhost';
+CREATE TABLE Observaciones (
+    id_observacion INT AUTO_INCREMENT NOT NULL,
+    id_prueba INT NOT NULL,
+    comentarios_facilitador TEXT,
+    
+    PRIMARY KEY (id_observacion),
+    
+    FOREIGN KEY (id_prueba) REFERENCES ResultadosPrueba(id_prueba)
+        ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE USER IF NOT EXISTS 'DBUSER2025'@'localhost' IDENTIFIED BY 'DBPSWD2025';
+GRANT ALL PRIVILEGES ON UO302531_DB.* TO 'DBUSER2025'@'localhost';
 FLUSH PRIVILEGES;
